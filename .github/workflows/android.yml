@@ -34,17 +34,6 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Repair mislabeled about image
-        run: |
-          python -m pip install --quiet Pillow
-          python - <<'PY'
-          from PIL import Image
-          path = "app/src/main/res/drawable/ic_about_logo.png"
-          image = Image.open(path).convert("RGBA")
-          image.save(path, format="PNG", optimize=True)
-          print(f"Converted {path} to a valid PNG")
-          PY
-
       - name: Build APKs
         run: gradle --no-daemon :app:assembleDebug :app:assembleRelease
 
