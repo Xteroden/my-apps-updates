@@ -39,13 +39,33 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 --decode > app/release.jks
+          test -s app/release.jks
 
       - name: Build APKs
+        run: gradle --no-daemon :app:assembleDebug :app:assembleRelease
+
+      - name: Sign and verify release APK
         env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle --no-daemon :app:assembleDebug :app:assembleRelease
+        run: |
+          APK_DIR="app/build/outputs/apk/release"
+          UNSIGNED_APK="$APK_DIR/app-release-unsigned.apk"
+          if [ ! -f "$UNSIGNED_APK" ]; then
+            UNSIGNED_APK="$APK_DIR/app-release.apk"
+          fi
+          test -f "$UNSIGNED_APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign \
+            --ks app/release.jks \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$APK_DIR/ScreenshotCleaner-release.apk" \
+            "$UNSIGNED_APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK_DIR/ScreenshotCleaner-release.apk"
+          rm -f app/release.jks
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
@@ -55,10 +75,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload unsigned release APK
+      - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ScreenshotCleaner-release-unsigned
-          path: app/build/outputs/apk/release/*.apk
+          name: ScreenshotCleaner-release
+          path: app/build/outputs/apk/release/ScreenshotCleaner-release.apk
           if-no-files-found: error
           retention-days: 30
