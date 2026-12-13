@@ -42,6 +42,10 @@ jobs:
           test -s app/release.jks
 
       - name: Build APKs
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle --no-daemon :app:assembleDebug :app:assembleRelease
 
       - name: Sign and verify release APK
