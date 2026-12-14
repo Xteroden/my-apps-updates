@@ -6,6 +6,7 @@ on:
     paths:
       - "downloadscleaner-3.caproj"
       - ".github/workflows/downloads-cleaner.yml"
+      - ".github/scripts/prepare-downloadscleaner.py"
 
 permissions:
   contents: write
