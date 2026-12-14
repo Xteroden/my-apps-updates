@@ -19,16 +19,18 @@ if 'signingConfigs {' not in s:
     s=s.replace(needle,insert+needle,1)
 s=s.replace('release {\n        isMinifyEnabled = false','release {\n        signingConfig = signingConfigs.getByName("release")\n        isMinifyEnabled = false',1)
 
-# Attach the signing config specifically inside android.buildTypes.release.
+# Attach signing to the release build type. CodeAssist templates may use
+# release { ... }, getByName("release") { ... }, or named("release") { ... }.
 s = s.replace('        signingConfig = signingConfigs.getByName("release")\n', '')
+pattern = r'(buildTypes\s*\{[\s\S]*?(?:\brelease\s*\{|(?:getByName|named)\(["\']release["\']\)\s*\{))'
 s, count = re.subn(
-    r'(buildTypes\s*\{[\s\S]*?\brelease\s*\{)',
+    pattern,
     r'\1\n            signingConfig = signingConfigs.getByName("release")',
     s,
     count=1
 )
 if count == 0:
-    raise SystemExit("Could not locate release buildType to attach signing config")
+    raise SystemExit("Could not locate release buildType; print app/build.gradle.kts for inspection")
 
 p.write_text(s)
 
