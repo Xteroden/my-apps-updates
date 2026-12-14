@@ -74,11 +74,18 @@ jobs:
         run: gradle --no-daemon -p downloads-cleaner assembleDebug assembleRelease
 
       - name: Verify release signature
+        shell: bash
         run: |
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose downloads-cleaner/app/build/outputs/apk/release/app-release.apk
+          set -euo pipefail
+          echo "Release APK files:"
+          find downloads-cleaner/app/build/outputs/apk/release -type f -name '*.apk' -print
+          APK="$(find downloads-cleaner/app/build/outputs/apk/release -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          echo "RELEASE_APK=$APK" >> "$GITHUB_ENV"
 
       - name: Prepare release APK
-        run: cp downloads-cleaner/app/build/outputs/apk/release/app-release.apk DownloadsCleaner-1.6.apk
+        run: cp "$RELEASE_APK" DownloadsCleaner-1.6.apk
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
