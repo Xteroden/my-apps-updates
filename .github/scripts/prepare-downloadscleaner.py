@@ -34,3 +34,24 @@ if themes.exists():
     )
     if count:
         themes.write_text(xml)
+
+# Repair the About logo asset so Android's resource compiler can read it.
+# If the source image is malformed, replace it with a valid transparent PNG.
+logo = Path("downloads-cleaner/app/src/main/res/drawable/ic_about_logo.png")
+if logo.exists():
+    import struct, zlib
+    try:
+        from PIL import Image
+        with Image.open(logo) as im:
+            im.load()
+            im.convert("RGBA").save(logo, format="PNG")
+    except Exception:
+        def chunk(kind, data):
+            body = kind + data
+            return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xffffffff)
+        raw = b"\x00\x00\x00\x00\x00"
+        png = (b"\x89PNG\r\n\x1a\n" +
+               chunk(b"IHDR", struct.pack(">2I5B", 1, 1, 8, 6, 0, 0, 0)) +
+               chunk(b"IDAT", zlib.compress(raw)) +
+               chunk(b"IEND", b""))
+        logo.write_bytes(png)
