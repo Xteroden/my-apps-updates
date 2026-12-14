@@ -12,12 +12,13 @@ permissions:
 
 jobs:
   build:
+    name: Build DownloadsCleaner
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -26,7 +27,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK packages
+      - name: Install Android SDK
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Set up Gradle
@@ -45,29 +46,7 @@ jobs:
           cp /tmp/dlcaproj/project/.platform/gradle-backup/settings.gradle.kts downloads-cleaner/
           cp /tmp/dlcaproj/project/.platform/gradle-backup/gradle.properties downloads-cleaner/
           cp /tmp/dlcaproj/project/.platform/gradle-backup/app/build.gradle.kts downloads-cleaner/app/build.gradle.kts
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("downloads-cleaner/app/build.gradle.kts")
-          s = p.read_text()
-          s = s.replace('versionCode = 8', 'versionCode = 9')
-          s = s.replace('versionName = "1.5"', 'versionName = "1.6"')
-          s = s.replace('    buildTypes {\n        release {\n            isMinifyEnabled = false\n        }\n    }', '''    signingConfigs {
-          create("release") {
-              storeFile = file("$rootDir/release.jks")
-              storePassword = System.getenv("KEYSTORE_PASSWORD")
-              keyAlias = System.getenv("KEY_ALIAS")
-              keyPassword = System.getenv("KEY_PASSWORD")
-          }
-      }
-
-      buildTypes {
-          release {
-              signingConfig = signingConfigs.getByName("release")
-              isMinifyEnabled = false
-          }
-      }''')
-          p.write_text(s)
-          PY
+          python3 .github/scripts/prepare-downloadscleaner.py
 
       - name: Decode signing key
         env:
@@ -81,18 +60,15 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          gradle --no-daemon -p downloads-cleaner assembleDebug assembleRelease
+        run: gradle --no-daemon -p downloads-cleaner assembleDebug assembleRelease
 
       - name: Verify release signature
-        run: |
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose downloads-cleaner/app/build/outputs/apk/release/app-release.apk
+        run: "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose downloads-cleaner/app/build/outputs/apk/release/app-release.apk
 
       - name: Prepare release APK
-        run: |
-          cp downloads-cleaner/app/build/outputs/apk/release/app-release.apk DownloadsCleaner-1.6.apk
+        run: cp downloads-cleaner/app/build/outputs/apk/release/app-release.apk DownloadsCleaner-1.6.apk
 
-      - name: Upload build artifacts
+      - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
           name: DownloadsCleaner-1.6
@@ -105,9 +81,7 @@ jobs:
         with:
           tag_name: v1.6
           name: DownloadsCleaner 1.6
-          body: |
-            DownloadsCleaner 1.6
-            Автоматическая сборка и подписанный APK.
+          body: "DownloadsCleaner 1.6 — подписанная сборка."
           files: DownloadsCleaner-1.6.apk
           make_latest: true
 
@@ -130,14 +104,14 @@ jobs:
                 ref: "main"
               });
               sha = old.data.sha;
-            } catch (e) {
-              if (e.status !== 404) throw e;
+            } catch (error) {
+              if (error.status !== 404) throw error;
             }
             await github.rest.repos.createOrUpdateFileContents({
               owner: context.repo.owner,
               repo: context.repo.repo,
               path,
-              message: "Update DownloadsCleaner update manifest to 1.6",
+              message: "Update DownloadsCleaner manifest to 1.6",
               content: Buffer.from(content).toString("base64"),
               branch: "main",
               ...(sha ? { sha } : {})
