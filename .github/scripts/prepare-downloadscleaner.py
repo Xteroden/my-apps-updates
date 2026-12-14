@@ -18,6 +18,18 @@ insert='''signingConfigs {
 if 'signingConfigs {' not in s:
     s=s.replace(needle,insert+needle,1)
 s=s.replace('release {\n        isMinifyEnabled = false','release {\n        signingConfig = signingConfigs.getByName("release")\n        isMinifyEnabled = false',1)
+
+# Ensure the release build type actually uses the signing config.
+# Some CodeAssist Gradle templates have extra properties before isMinifyEnabled.
+if 'signingConfig = signingConfigs.getByName("release")' not in s:
+    s, count = re.subn(
+        r'(buildTypes\\s*\\{[\\s\\S]*?\\brelease\\s*\\{)',
+        r'\\1\\n            signingConfig = signingConfigs.getByName("release")',
+        s,
+        count=1
+    )
+    if count == 0:
+        raise SystemExit("Could not locate release buildType to attach signing config")
 p.write_text(s)
 
 # The project defines color/black in both themes.xml and colors.xml.
