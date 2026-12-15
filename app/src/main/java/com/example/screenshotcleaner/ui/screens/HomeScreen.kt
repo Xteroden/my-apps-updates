@@ -22,8 +22,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -34,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -94,8 +93,8 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(PaddingValues(horizontal = 20.dp, vertical = 8.dp)),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(PaddingValues(horizontal = 20.dp, vertical = 10.dp)),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (!hasPermission) {
                 Panel {
@@ -109,34 +108,52 @@ fun HomeScreen(
                 }
             }
 
-            Panel {
-                Text("К удалению", color = TextMuted)
+            LiquidHeroPanel {
+                Text(
+                    "ГЛАВНАЯ ОЧИСТКА",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = TextMuted,
+                )
                 Text(
                     "$count",
                     style = MaterialTheme.typography.displayLarge,
                     modifier = Modifier.semantics { heading() },
                 )
                 Text(
-                    "из $total ${screenshotsWord(total)} · ${formatSize(candidates.sumOf { it.size })}",
+                    "скриншотов готовы к удалению",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    "из $total · ${formatSize(candidates.sumOf { it.size })}",
                     color = TextMuted,
                 )
-                if (loading) LinearProgressIndicator(color = Accent, trackColor = CardHigh)
+                if (loading) {
+                    LinearProgressIndicator(
+                        modifier = Modifier.fillMaxSize(),
+                        color = Accent,
+                        trackColor = CardHigh,
+                    )
+                }
                 Row(
                     modifier = Modifier
-                        .background(CardHigh, RoundedCornerShape(50))
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                        .background(Color(0x22FFFFFF), RoundedCornerShape(50))
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
                 ) {
-                    Text("Срок хранения: ${retentionLabel(settings)}", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "Хранение: ${retentionLabel(settings)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
+                BigButton(
+                    text = "Очистить скриншоты",
+                    onClick = { confirm = true },
+                    icon = Icons.Outlined.DeleteOutline,
+                    container = Color(0xFFEDEDF0),
+                    content = Color(0xFF08080A),
+                    enabled = count > 0,
+                )
             }
 
-            BigButton(
-                text = "Удалить сейчас",
-                onClick = { confirm = true },
-                icon = Icons.Outlined.DeleteOutline,
-                container = Danger,
-                enabled = count > 0,
-            )
             BigOutlinedButton("Показать список", onClick = onOpenList, icon = Icons.Outlined.GridView)
 
             Panel {
