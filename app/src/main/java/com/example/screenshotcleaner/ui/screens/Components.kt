@@ -23,18 +23,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.geometry.Offset
 import com.example.screenshotcleaner.ui.theme.LiquidPalette
 import com.example.screenshotcleaner.ui.theme.LocalGlassPhase
 import com.example.screenshotcleaner.ui.theme.palette
@@ -89,6 +87,66 @@ fun BigOutlinedButton(text: String, onClick: () -> Unit, icon: ImageVector? = nu
             Spacer(Modifier.width(10.dp))
         }
         Text(text, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+fun LiquidHeroPanel(content: @Composable ColumnScope.() -> Unit) {
+    val phaseState = LocalGlassPhase.current
+    val phase by phaseState
+    val shape = RoundedCornerShape(34.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF242429),
+                        Color(0xFF101013),
+                        Color(0xFF070708),
+                        Color(0xFF19191E),
+                    ),
+                    start = Offset(0f, 0f),
+                    end = Offset(900f, 1200f),
+                ),
+            )
+            .border(BorderStroke(1.dp, LiquidPalette.GlassBorder), shape)
+            .drawBehind {
+                val centerX = size.width * (0.18f + phase * 0.62f)
+                val centerY = size.height * (0.08f + (1f - phase) * 0.18f)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0x44FFFFFF), Color(0x14A8C8FF), Color.Transparent),
+                        center = Offset(centerX, centerY),
+                        radius = size.maxDimension * 0.9f,
+                    ),
+                    radius = size.maxDimension * 0.9f,
+                    center = Offset(centerX, centerY),
+                )
+                drawCircle(
+                    color = Color(0x12FFFFFF),
+                    radius = size.width * 0.34f,
+                    center = Offset(size.width * (0.82f - phase * 0.18f), size.height * 0.78f),
+                )
+                val band = size.width * 0.5f
+                drawRect(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            Color(0x18FFFFFF),
+                            Color(0x36FFFFFF),
+                            Color(0x12FFFFFF),
+                            Color.Transparent,
+                        ),
+                        start = Offset(size.width * phase - band, 0f),
+                        end = Offset(size.width * phase + band, size.height),
+                    ),
+                )
+            }
+            .padding(24.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(13.dp), content = content)
     }
 }
 
