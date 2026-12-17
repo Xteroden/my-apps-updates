@@ -298,9 +298,9 @@ private fun LiquidSpectrumLevel(
 
                 // Two floating optical bubbles inspired by the iOS Level instrument.
                 // Keep the left side quiet so the large count remains the primary element.
-                val bubbleX = size.width * 0.79f
+                val bubbleX = size.width * 0.77f
                 val bubbleY = size.height * 0.50f
-                val bubbleRadius = size.height * 0.235f
+                val bubbleRadius = size.height * 0.19f
                 listOf(
                     Offset(bubbleX - bubbleRadius * 0.66f, bubbleY),
                     Offset(bubbleX + bubbleRadius * 0.66f, bubbleY),
