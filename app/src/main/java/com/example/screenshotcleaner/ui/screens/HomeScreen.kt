@@ -40,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -384,19 +386,17 @@ private fun LiquidSpectrumLevel(
                     style = MaterialTheme.typography.displayLarge.copy(
                         shadow = Shadow(
                             color = Color(0xCC050812),
-                            offset = Offset(0f, 5.dp.toPx()),
-                            blurRadius = 18.dp.toPx(),
+                            offset = Offset(0f, 5f),
+                            blurRadius = 18f,
                         ),
                     ),
                     modifier = Modifier.graphicsLayer {
                         rotationZ = -3.5f
                         shadowElevation = 12.dp.toPx()
-                        shape = RoundedCornerShape(18.dp)
-                        clip = false
                     },
                 )
                 Text(
-                    "\${screenshotsWord(count)} можно удалить",
+                    "${screenshotsWord(count)} можно удалить",
                     color = Color(0xFFE5EDF8),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
