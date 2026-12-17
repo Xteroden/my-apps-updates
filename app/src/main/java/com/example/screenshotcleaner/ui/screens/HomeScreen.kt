@@ -189,134 +189,243 @@ private fun LiquidSpectrumLevel(
 ) {
     val phase by LocalGlassPhase.current
     // The visual scale tops out at 1,000 items; the actual candidate count remains unlimited.
-    val percent = (count / 1000f * 100f).toInt().coerceIn(0, 100)
     val fraction = (count / 1000f).coerceIn(0f, 1f)
-    val shape = RoundedCornerShape(30.dp)
+    val shape = RoundedCornerShape(32.dp)
+    val digitSize = when {
+        count >= 100_000 -> 46.sp
+        count >= 10_000 -> 56.sp
+        count >= 1_000 -> 66.sp
+        else -> 78.sp
+    }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(204.dp)
+            .height(224.dp)
             .clip(shape)
-            .background(Color(0xFF0B0B0E)),
+            .background(Color(0xFF080A10)),
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val radius = 30.dp.toPx()
+            val radius = 32.dp.toPx()
             val tile = Path().apply {
-                addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, androidx.compose.ui.geometry.CornerRadius(radius)))
+                addRoundRect(
+                    androidx.compose.ui.geometry.RoundRect(
+                        0f, 0f, size.width, size.height,
+                        androidx.compose.ui.geometry.CornerRadius(radius),
+                    ),
+                )
             }
             clipPath(tile) {
                 drawRect(
-                    brush = Brush.verticalGradient(
-                        listOf(Color(0xFF20232B), Color(0xFF08090D), Color(0xFF050507)),
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color(0xFF303B4B), Color(0xFF111722),
+                            Color(0xFF080B12), Color(0xFF17111F),
+                        ),
+                        start = Offset(0f, 0f),
+                        end = Offset(size.width, size.height),
                     ),
                 )
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0x6658BFFF), Color(0x001A8CFF)),
+                        center = Offset(size.width * 0.18f, size.height * 0.12f),
+                        radius = size.width * 0.8f,
+                    ),
+                )
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0x55D16BFF), Color.Transparent),
+                        center = Offset(size.width * 0.92f, size.height * 0.72f),
+                        radius = size.width * 0.72f,
+                    ),
+                )
+
+                // The colored liquid rises with the real number of candidates.
                 val fillTop = size.height * (1f - fraction)
                 if (fraction > 0f) {
                     drawRect(
                         brush = Brush.verticalGradient(
-                            0f to Color(0xCC20D9FF),
-                            0.34f to Color(0xAA7A55FF),
-                            0.68f to Color(0xAAFF4FB8),
-                            1f to Color(0xCCFFB34F),
+                            0f to Color(0xE62ADFFF),
+                            0.28f to Color(0xD36C79FF),
+                            0.58f to Color(0xD5D65BFF),
+                            0.82f to Color(0xD9FF65B7),
+                            1f to Color(0xE8FFB65C),
                             startY = fillTop,
                             endY = size.height,
                         ),
-                        topLeft = androidx.compose.ui.geometry.Offset(0f, fillTop),
+                        topLeft = Offset(0f, fillTop),
                         size = androidx.compose.ui.geometry.Size(size.width, size.height - fillTop),
                     )
                     drawRect(
                         brush = Brush.verticalGradient(
-                            listOf(Color(0x44FFFFFF), Color.Transparent),
-                            startY = fillTop,
-                            endY = (fillTop + 28.dp.toPx()).coerceAtMost(size.height),
+                            listOf(Color(0x99FFFFFF), Color(0x22FFFFFF), Color.Transparent),
+                            startY = fillTop - 8.dp.toPx(),
+                            endY = fillTop + 30.dp.toPx(),
                         ),
-                        topLeft = androidx.compose.ui.geometry.Offset(0f, fillTop),
-                        size = androidx.compose.ui.geometry.Size(size.width, (size.height - fillTop).coerceAtMost(28.dp.toPx())),
+                        topLeft = Offset(0f, (fillTop - 8.dp.toPx()).coerceAtLeast(0f)),
+                        size = androidx.compose.ui.geometry.Size(
+                            size.width,
+                            (size.height - fillTop).coerceAtMost(38.dp.toPx()),
+                        ),
+                    )
+                    drawLine(
+                        brush = Brush.horizontalGradient(
+                            listOf(Color.Transparent, Color(0xDDFFFFFF), Color(0x66FFFFFF), Color.Transparent),
+                        ),
+                        start = Offset(size.width * 0.08f, fillTop),
+                        end = Offset(size.width * 0.92f, fillTop),
+                        strokeWidth = 2.dp.toPx(),
                     )
                 }
 
-                // Радужная полоса уровня наклоняется вслед за датчиком наклона телефона.
-                val tilt = (phase - 0.5f) * 0.42f
-                val bandY = (size.height * 0.57f).coerceIn(24.dp.toPx(), size.height - 24.dp.toPx())
-                val start = androidx.compose.ui.geometry.Offset(-size.width * 0.08f, bandY - size.height * tilt)
-                val end = androidx.compose.ui.geometry.Offset(size.width * 1.08f, bandY + size.height * tilt)
+                // A broad prismatic refraction band, with a subtle tilt.
+                val tilt = (phase - 0.5f) * 0.28f
+                val bandY = (size.height * 0.63f).coerceIn(28.dp.toPx(), size.height - 28.dp.toPx())
+                val bandStart = Offset(-size.width * 0.12f, bandY - size.height * tilt)
+                val bandEnd = Offset(size.width * 1.12f, bandY + size.height * tilt)
                 val spectrum = Brush.linearGradient(
                     colors = listOf(
-                        Color(0xFFFF4B5C), Color(0xFFFFA43A), Color(0xFFFFFF55),
-                        Color(0xFF4DFF9A), Color(0xFF42D9FF), Color(0xFF6875FF),
-                        Color(0xFFCE65FF),
+                        Color(0xFFFF536D), Color(0xFFFFB64A), Color(0xFFFFFF83),
+                        Color(0xFF5CFFB5), Color(0xFF52DFFF), Color(0xFF7887FF),
+                        Color(0xFFE17BFF),
                     ),
-                    start = start,
-                    end = end,
+                    start = bandStart,
+                    end = bandEnd,
                 )
-                drawLine(spectrum, start, end, strokeWidth = 22.dp.toPx())
-                drawLine(Color(0x99FFFFFF), start, end, strokeWidth = 1.4.dp.toPx())
+                drawLine(spectrum, bandStart, bandEnd, strokeWidth = 30.dp.toPx())
+                drawLine(Color(0x66FFFFFF), bandStart, bandEnd, strokeWidth = 1.dp.toPx())
+
+                // Optical lens reflections and polished glass edges.
+                drawOval(
+                    brush = Brush.linearGradient(
+                        listOf(Color(0x66FFFFFF), Color(0x12FFFFFF), Color.Transparent),
+                        start = Offset(size.width * 0.12f, 0f),
+                        end = Offset(size.width * 0.8f, size.height * 0.42f),
+                    ),
+                    topLeft = Offset(size.width * 0.04f, -size.height * 0.28f),
+                    size = androidx.compose.ui.geometry.Size(size.width * 0.94f, size.height * 0.62f),
+                )
+                drawLine(
+                    brush = Brush.verticalGradient(
+                        listOf(Color(0xAAFFFFFF), Color(0x18FFFFFF), Color.Transparent),
+                    ),
+                    start = Offset(2.dp.toPx(), 28.dp.toPx()),
+                    end = Offset(2.dp.toPx(), size.height - 28.dp.toPx()),
+                    strokeWidth = 2.dp.toPx(),
+                )
+                drawLine(
+                    brush = Brush.verticalGradient(
+                        listOf(Color(0x44FFFFFF), Color(0x0099CCFF), Color(0x66FFFFFF)),
+                    ),
+                    start = Offset(size.width - 2.dp.toPx(), 30.dp.toPx()),
+                    end = Offset(size.width - 2.dp.toPx(), size.height - 30.dp.toPx()),
+                    strokeWidth = 2.dp.toPx(),
+                )
                 drawRect(
                     brush = Brush.verticalGradient(
-                        listOf(Color(0x55FFFFFF), Color(0x05FFFFFF), Color(0x33000000)),
+                        listOf(Color(0x33FFFFFF), Color.Transparent, Color(0x44000000)),
                     ),
                 )
                 drawRoundRect(
-                    color = Color(0x77FFFFFF),
+                    color = Color(0x99FFFFFF),
                     style = Stroke(width = 1.dp.toPx()),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius),
+                )
+                drawRoundRect(
+                    color = Color(0x3324BFFF),
+                    topLeft = Offset(3.dp.toPx(), 3.dp.toPx()),
+                    size = androidx.compose.ui.geometry.Size(size.width - 6.dp.toPx(), size.height - 6.dp.toPx()),
+                    style = Stroke(width = 1.dp.toPx()),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius - 2.dp.toPx()),
                 )
             }
         }
 
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 17.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp, vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
-                    "LIQUID SPECTRUM LEVEL",
-                    color = Color(0xFFD8E5F5),
+                    "ГОТОВО К УДАЛЕНИЮ",
+                    color = Color(0xFFE7F2FF),
                     style = MaterialTheme.typography.labelMedium,
-                    letterSpacing = 1.4.sp,
+                    letterSpacing = 1.6.sp,
+                    fontWeight = FontWeight.SemiBold,
                 )
                 androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                 Text(
                     if (loading) "СКАНИРОВАНИЕ" else "LIVE",
-                    color = Color(0xFFB7C7D9),
+                    color = Color(0xFFB9C9DB),
                     style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 1.sp,
                 )
             }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth(),
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.weight(1f),
             ) {
-                Column {
-                    Text(
-                        "$percent%",
-                        color = TextPrimary,
-                        fontSize = 58.sp,
-                        lineHeight = 62.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = (-3).sp,
-                        modifier = Modifier.graphicsLayer { rotationZ = -7f },
-                    )
-                    Text(
-                        "$count ${screenshotsWord(count)} · из $total",
-                        color = Color(0xFFE0E7F0),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Text(
-                        "$retention · $sizeLabel",
-                        color = Color(0xFF9EADBE),
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
                 Text(
-                    "1000",
-                    color = Color(0x77FFFFFF),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.align(Alignment.Bottom),
+                    count.toString(),
+                    color = Color(0xFFF7FBFF),
+                    fontSize = digitSize,
+                    lineHeight = (digitSize.value + 4).sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = (-4).sp,
+                    style = MaterialTheme.typography.displayLarge.copy(
+                        shadow = Shadow(
+                            color = Color(0xCC050812),
+                            offset = Offset(0f, 5.dp.toPx()),
+                            blurRadius = 18.dp.toPx(),
+                        ),
+                    ),
+                    modifier = Modifier.graphicsLayer {
+                        rotationZ = -3.5f
+                        shadowElevation = 12.dp.toPx()
+                        shape = RoundedCornerShape(18.dp)
+                        clip = false
+                    },
+                )
+                Text(
+                    "\${screenshotsWord(count)} можно удалить",
+                    color = Color(0xFFE5EDF8),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.2.sp,
                 )
             }
+
+            Text(
+                "$total найдено всего · $retention · $sizeLabel",
+                color = Color(0xFFB7C4D5),
+                style = MaterialTheme.typography.labelSmall,
+                letterSpacing = 0.15.sp,
+            )
+        }
+
+        // A faint moving specular streak crosses the numerals like a curved lens.
+        Canvas(Modifier.fillMaxSize()) {
+            val streakX = size.width * (0.28f + phase * 0.34f)
+            drawLine(
+                brush = Brush.linearGradient(
+                    listOf(Color.Transparent, Color(0x44FFFFFF), Color(0x88FFFFFF), Color(0x22FFFFFF), Color.Transparent),
+                    start = Offset(streakX - 54.dp.toPx(), size.height * 0.26f),
+                    end = Offset(streakX + 54.dp.toPx(), size.height * 0.78f),
+                ),
+                start = Offset(streakX - 54.dp.toPx(), size.height * 0.26f),
+                end = Offset(streakX + 54.dp.toPx(), size.height * 0.78f),
+                strokeWidth = 3.dp.toPx(),
+            )
         }
     }
 }
+
