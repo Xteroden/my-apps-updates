@@ -386,37 +386,45 @@ private fun LiquidSpectrumLevel(
                 )
             }
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.weight(1f),
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Start,
             ) {
-                Text(
-                    count.toString(),
-                    color = Color(0xFFF7FBFF),
-                    fontSize = digitSize,
-                    lineHeight = (digitSize.value + 4).sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-4).sp,
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        shadow = Shadow(
-                            color = Color(0xCC050812),
-                            offset = Offset(0f, 5f),
-                            blurRadius = 18f,
+                Column(
+                    modifier = Modifier.fillMaxWidth(0.62f),
+                    horizontalAlignment = Alignment.Start,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        count.toString(),
+                        color = Color(0xFFF7FBFF),
+                        fontSize = digitSize,
+                        lineHeight = (digitSize.value + 4).sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = (-4).sp,
+                        style = MaterialTheme.typography.displayLarge.copy(
+                            shadow = Shadow(
+                                color = Color(0xCC050812),
+                                offset = Offset(0f, 5f),
+                                blurRadius = 18f,
+                            ),
                         ),
-                    ),
-                    modifier = Modifier.graphicsLayer {
-                        rotationZ = -3.5f
-                        shadowElevation = 12.dp.toPx()
-                    },
-                )
-                Text(
-                    "${screenshotsWord(count)} можно удалить",
-                    color = Color(0xFFE5EDF8),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.2.sp,
-                )
+                        modifier = Modifier.graphicsLayer {
+                            rotationZ = -3.5f
+                            shadowElevation = 12.dp.toPx()
+                        },
+                    )
+                    Text(
+                        "${screenshotsWord(count)} можно удалить",
+                        color = Color(0xFFE5EDF8),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = 0.2.sp,
+                    )
+                }
             }
 
             Text(
