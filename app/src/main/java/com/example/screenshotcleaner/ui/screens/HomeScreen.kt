@@ -202,7 +202,7 @@ private fun LiquidSpectrumLevel(
         Canvas(Modifier.fillMaxSize()) {
             val radius = 30.dp.toPx()
             val tile = Path().apply {
-                addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, radius, radius))
+                addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, androidx.compose.ui.geometry.CornerRadius(radius)))
             }
             clipPath(tile) {
                 drawRect(
