@@ -188,7 +188,7 @@ private fun LiquidSpectrumLevel(
     sizeLabel: String,
 ) {
     val phase by LocalGlassPhase.current
-    val percent = (count / 1000f * 100f).toInt().coerceIn(0, 100)
+    // The visual scale tops out at 1,000 items; the actual candidate count remains unlimited.\n    val percent = (count / 1000f * 100f).toInt().coerceIn(0, 100)
     val fraction = (count / 1000f).coerceIn(0f, 1f)
     val shape = RoundedCornerShape(30.dp)
 
