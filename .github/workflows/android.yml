@@ -2,7 +2,7 @@ name: Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, beta/liquid-spectrum-1.14]
   workflow_dispatch:
 
 permissions:
@@ -72,16 +72,29 @@ jobs:
           rm -f app/release.jks
 
       - name: Publish GitHub Release
+        if: github.ref_name == 'beta/liquid-spectrum-1.14'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          TAG="v1.14-beta"
           APK="app/build/outputs/apk/release/ScreenshotCleaner-release.apk"
-          if gh release view v1.12 >/dev/null 2>&1; then
-            gh release upload v1.12 "$APK" --clobber
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
           else
-            gh release create v1.12 "$APK" \
-              --title "Screenshot Cleaner 1.12" \
-              --notes "Screenshot Cleaner version 1.12"
+            gh release create "$TAG" "$APK" --title "Screenshot Cleaner 1.14 Beta" --notes "Beta build with Liquid Spectrum Level." --prerelease
+          fi
+
+      - name: Publish stable GitHub Release
+        if: github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.12"
+          APK="app/build/outputs/apk/release/ScreenshotCleaner-release.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --title "Screenshot Cleaner 1.12" --notes "Screenshot Cleaner version 1.12"
           fi
 
       - name: Upload debug APK
@@ -95,7 +108,7 @@ jobs:
       - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ScreenshotCleaner-release
+          name: ScreenshotCleaner-1.14-beta-release
           path: app/build/outputs/apk/release/ScreenshotCleaner-release.apk
           if-no-files-found: error
           retention-days: 30
