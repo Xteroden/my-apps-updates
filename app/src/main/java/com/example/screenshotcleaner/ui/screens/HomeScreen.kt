@@ -1,5 +1,7 @@
 package com.example.screenshotcleaner.ui.screens
 
+import android.graphics.RuntimeShader
+import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +48,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -190,6 +193,9 @@ private fun LiquidSpectrumLevel(
     sizeLabel: String,
 ) {
     val phase by LocalGlassPhase.current
+    val lensShader = remember {
+        if (Build.VERSION.SDK_INT >= 33) RuntimeShader(LENS_REFRACTION_SHADER) else null
+    }
     // The visual scale tops out at 1,000 items; the actual candidate count remains unlimited.
     val fraction = (count / 1000f).coerceIn(0f, 1f)
     val shape = RoundedCornerShape(32.dp)
@@ -205,7 +211,16 @@ private fun LiquidSpectrumLevel(
             .fillMaxWidth()
             .height(224.dp)
             .clip(shape)
-            .background(Color(0xFF080A10)),
+            .background(Color(0xFF080A10))
+            .graphicsLayer {
+                if (Build.VERSION.SDK_INT >= 33 && lensShader != null) {
+                    lensShader.setFloatUniform("resolution", size.width, size.height)
+                    lensShader.setFloatUniform("phase", phase)
+                    renderEffect = android.graphics.RenderEffect
+                        .createRuntimeShaderEffect(lensShader, "content")
+                        .asComposeRenderEffect()
+                }
+            },
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val radius = 32.dp.toPx()
@@ -429,3 +444,48 @@ private fun LiquidSpectrumLevel(
     }
 }
 
+
+
+@androidx.annotation.RequiresApi(33)
+private const val LENS_REFRACTION_SHADER = """
+uniform shader content;
+uniform float2 resolution;
+uniform float phase;
+
+half4 main(float2 coord) {
+    float2 uv = coord / resolution;
+    float2 p = (uv - 0.5) * 2.0;
+    float radius = length(p);
+    float edge = smoothstep(0.18, 1.08, radius);
+    float lens = 1.0 - smoothstep(0.55, 1.12, radius);
+
+    float waveA = sin((uv.y * 13.0) + phase * 6.28318);
+    float waveB = sin((uv.x * 9.0) - phase * 4.2);
+    float ripple = sin((radius * 24.0) - phase * 5.0);
+
+    float2 radial = normalize(p + float2(0.0001, 0.0001));
+    float2 displacement = radial * (0.010 + 0.020 * lens) * waveA;
+    displacement += float2(waveB, ripple) * (0.004 + 0.008 * lens);
+    displacement += radial * edge * 0.012;
+
+    float2 samplePoint = clamp(coord + displacement * resolution,
+                               float2(0.0), resolution - float2(1.0));
+    half4 center = content.eval(samplePoint);
+    half red = content.eval(clamp(samplePoint + float2(2.2, 0.0),
+                                  float2(0.0), resolution - float2(1.0))).r;
+    half blue = content.eval(clamp(samplePoint - float2(2.2, 0.0),
+                                   float2(0.0), resolution - float2(1.0))).b;
+
+    float rim = exp(-pow((radius - 0.88) * 17.0, 2.0));
+    float highlight = exp(-pow((uv.y - 0.16 - uv.x * 0.18) * 24.0, 2.0))
+                    * smoothstep(0.05, 0.35, uv.x)
+                    * (1.0 - smoothstep(0.68, 0.98, uv.x));
+    float caustic = pow(max(0.0, 1.0 - abs(ripple) * 0.55), 7.0)
+                   * lens * 0.12;
+
+    half3 rgb = half3(red, center.g, blue);
+    rgb += half3(0.42, 0.72, 1.0) * half(rim * 0.24);
+    rgb += half3(1.0) * half(highlight * 0.19 + caustic);
+    return half4(rgb, center.a);
+}
+"""
