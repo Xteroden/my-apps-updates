@@ -296,22 +296,69 @@ private fun LiquidSpectrumLevel(
                     )
                 }
 
-                // A broad prismatic refraction band, with a subtle tilt.
-                val tilt = (phase - 0.5f) * 0.28f
-                val bandY = (size.height * 0.63f).coerceIn(28.dp.toPx(), size.height - 28.dp.toPx())
-                val bandStart = Offset(-size.width * 0.12f, bandY - size.height * tilt)
-                val bandEnd = Offset(size.width * 1.12f, bandY + size.height * tilt)
-                val spectrum = Brush.linearGradient(
-                    colors = listOf(
-                        Color(0xFFFF536D), Color(0xFFFFB64A), Color(0xFFFFFF83),
-                        Color(0xFF5CFFB5), Color(0xFF52DFFF), Color(0xFF7887FF),
-                        Color(0xFFE17BFF),
-                    ),
-                    start = bandStart,
-                    end = bandEnd,
-                )
-                drawLine(spectrum, bandStart, bandEnd, strokeWidth = 30.dp.toPx())
-                drawLine(Color(0x66FFFFFF), bandStart, bandEnd, strokeWidth = 1.dp.toPx())
+                // Two floating optical bubbles inspired by the iOS Level instrument.
+                // Keep the left side quiet so the large count remains the primary element.
+                val bubbleX = size.width * 0.79f
+                val bubbleY = size.height * 0.50f
+                val bubbleRadius = size.height * 0.235f
+                listOf(
+                    Offset(bubbleX - bubbleRadius * 0.66f, bubbleY),
+                    Offset(bubbleX + bubbleRadius * 0.66f, bubbleY),
+                ).forEachIndexed { index, center ->
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color(0x66FFFFFF),
+                                Color(0x2297DFFF),
+                                Color(0x116A82B8),
+                                Color(0x00000000),
+                            ),
+                            center = Offset(center.x - bubbleRadius * 0.30f, center.y - bubbleRadius * 0.38f),
+                            radius = bubbleRadius * 1.35f,
+                        ),
+                        radius = bubbleRadius,
+                        center = center,
+                    )
+                    drawCircle(
+                        brush = Brush.sweepGradient(
+                            colors = listOf(
+                                Color(0x00FFFFFF),
+                                Color(0x77A7EFFF),
+                                Color(0x55FFFFFF),
+                                Color(0x44D9A6FF),
+                                Color(0x00FFFFFF),
+                            ),
+                            center = center,
+                        ),
+                        radius = bubbleRadius,
+                        center = center,
+                        style = Stroke(width = 3.2.dp.toPx()),
+                    )
+                    drawCircle(
+                        color = Color(0x88FFFFFF),
+                        radius = bubbleRadius - 2.dp.toPx(),
+                        center = center,
+                        style = Stroke(width = 0.8.dp.toPx()),
+                    )
+                    drawOval(
+                        brush = Brush.linearGradient(
+                            listOf(Color(0x99FFFFFF), Color(0x22FFFFFF), Color.Transparent),
+                            start = Offset(center.x - bubbleRadius * 0.72f, center.y - bubbleRadius * 0.62f),
+                            end = Offset(center.x + bubbleRadius * 0.25f, center.y - bubbleRadius * 0.12f),
+                        ),
+                        topLeft = Offset(center.x - bubbleRadius * 0.76f, center.y - bubbleRadius * 0.70f),
+                        size = androidx.compose.ui.geometry.Size(bubbleRadius * 1.18f, bubbleRadius * 0.34f),
+                    )
+                    drawArc(
+                        color = Color(0x77FFFFFF),
+                        startAngle = 205f,
+                        sweepAngle = 115f,
+                        useCenter = false,
+                        topLeft = Offset(center.x - bubbleRadius * 0.80f, center.y - bubbleRadius * 0.80f),
+                        size = androidx.compose.ui.geometry.Size(bubbleRadius * 1.60f, bubbleRadius * 1.60f),
+                        style = Stroke(width = 1.2.dp.toPx()),
+                    )
+                }
 
                 // Optical lens reflections and polished glass edges.
                 drawOval(
