@@ -289,22 +289,70 @@ fun SettingsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    // Квадратная плитка с логотипом по центру (одинаково на телефоне и планшете)
-                    val logoShape = RoundedCornerShape(24.dp)
-                    Image(
-                        painter = painterResource(R.drawable.ic_about_logo),
-                        contentDescription = "XS",
-                        modifier = Modifier
-                            .size(160.dp)
-                            .clip(logoShape)
-                            .border(BorderStroke(1.dp, Line), logoShape),
-                        contentScale = ContentScale.Fit,
-                    )
-
+                    // XS logo at left, GitHub and Telegram links stacked on the right
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    ) {
+                        val logoShape = RoundedCornerShape(24.dp)
+                        Image(
+                            painter = painterResource(R.drawable.ic_about_logo),
+                            contentDescription = "XS",
+                            modifier = Modifier
+                                .size(132.dp)
+                                .clip(logoShape)
+                                .border(BorderStroke(1.dp, Line), logoShape),
+                            contentScale = ContentScale.Fit,
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text(
+                                "GitHub",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        context.startActivity(android.content.Intent(
+                                            android.content.Intent.ACTION_VIEW,
+                                            android.net.Uri.parse("https://github.com/Xteroden/my-apps-updates")
+                                        ))
+                                    }
+                                    .padding(vertical = 8.dp),
+                                color = TextPrimary,
+                                style = MaterialTheme.typography.titleLarge,
+                                textAlign = TextAlign.Center,
+                            )
+                            Text(
+                                "Логово XS",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        context.startActivity(android.content.Intent(
+                                            android.content.Intent.ACTION_VIEW,
+                                            android.net.Uri.parse("https://t.me/Xteroden2027")
+                                        ))
+                                    }
+                                    .padding(vertical = 8.dp),
+                                color = TextPrimary,
+                                style = MaterialTheme.typography.titleLarge,
+                                textAlign = TextAlign.Center,
+                            )
+                            Text(
+                                text = "Версия ${com.example.screenshotcleaner.BuildConfig.VERSION_NAME}",
+                                color = TextMuted,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                    }
                     Text(
-                        text = "Версия ${com.example.screenshotcleaner.BuildConfig.VERSION_NAME}",
+                        "На GitHub тоже можно перейти по ссылке «GitHub» в карточке. Нажми на XS или «Логово XS», чтобы открыть Telegram.",
                         color = TextMuted,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.bodySmall,
                     )
 
                     if (updateStatus != null) {
