@@ -76,12 +76,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK="app/build/outputs/apk/release/ScreenshotCleaner-release.apk"
-          if gh release view v1.12 >/dev/null 2>&1; then
-            gh release upload v1.12 "$APK" --clobber
+          if gh release view v1.14 >/dev/null 2>&1; then
+            gh release upload v1.14 "$APK" --clobber
           else
-            gh release create v1.12 "$APK" \
-              --title "Screenshot Cleaner 1.12" \
-              --notes "Screenshot Cleaner version 1.12"
+            gh release create v1.14 "$APK" \
+              --title "Screenshot Cleaner 1.14" \
+              --notes "Screenshot Cleaner version 1.14"
           fi
 
       - name: Upload debug APK
