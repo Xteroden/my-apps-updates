@@ -1,0 +1,27 @@
+Categories:
+  - Utilities
+License: Apache-2.0
+AuthorName: Xteroden
+SourceCode: https://github.com/Xteroden/my-apps-updates
+IssueTracker: https://github.com/Xteroden/my-apps-updates/issues
+Summary: Очистка старых скриншотов по сроку хранения
+Description: |
+  ScreenshotCleaner помогает находить и удалять старые снимки экрана.
+
+  Возможности:
+  * Поиск изображений в папках Screenshots и «Снимки экрана».
+  * Выбор срока хранения: 1, 3, 7, 14 или 30 дней, свой срок или дата.
+  * Просмотр списка перед удалением и возможность исключить отдельные снимки.
+  * Автоматическая ежедневная очистка через WorkManager.
+  * Уведомления до и после очистки.
+
+  Фото, видео и другие файлы вне папок снимков экрана не затрагиваются.
+  Для удаления приложение использует системное подтверждение Android.
+  Автоматическая фоновая очистка может требовать дополнительного доступа к файлам в настройках.
+
+Repo: https://github.com/Xteroden/my-apps-updates
+Builds:
+  - versionName: '1.30'
+    versionCode: 30
+    commit: d6769f0c00a3dc42976f98744f1944acbd4df9e0
+    gradle: yes
