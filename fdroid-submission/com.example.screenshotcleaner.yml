@@ -19,9 +19,11 @@ Description: |
   Для удаления приложение использует системное подтверждение Android.
   Автоматическая фоновая очистка может требовать дополнительного доступа к файлам в настройках.
 
-Repo: https://github.com/Xteroden/my-apps-updates
+RepoType: git
+Repo: https://github.com/Xteroden/my-apps-updates.git
 Builds:
   - versionName: '1.30'
     versionCode: 30
-    commit: d6769f0c00a3dc42976f98744f1944acbd4df9e0
-    gradle: yes
+    commit: 1d2e1e00c8298741f55c4cb15baf8f07856aaf74
+    gradle:
+      - yes
