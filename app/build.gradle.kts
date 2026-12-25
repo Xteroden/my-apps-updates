@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.screenshotcleaner"
         minSdk = 30
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.14"
+        versionCode = 30
+        versionName = "1.30"
     }
 
     signingConfigs {
